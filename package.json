@@ -2,7 +2,7 @@
   "name": "husk-agent",
   "version": "0.1.0",
   "description": "The common core of Husk's command-line agents: harness state, settings storage, keys, terminal prompts, skills and output conventions",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "repository": {
     "type": "git",

@@ -134,3 +134,7 @@ mean the same code forever.
 
 [docs/DESIGN.md](docs/DESIGN.md) is the plan for what moves into the core
 next.
+
+## License
+
+[MIT](LICENSE)
