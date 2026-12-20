@@ -1,5 +1,5 @@
 /**
- * colors.test.ts — each stream decides its own colour, so piped stdout stays
+ * colors.test.ts — each stream decides its own color, so piped stdout stays
  * plain while a terminal stderr keeps its styles.
  */
 

@@ -24,12 +24,12 @@ the copies drift. This package holds the common part once.
 ## Stages
 
 Each stage is its own core release, and each tool adopts it in its own release
-with no change in behaviour. A stage is done when every tool runs on it.
+with no change in behavior. A stage is done when every tool runs on it.
 
 ### 1. The modules that were already shared (v0.1.0)
 
 Identity; harness state (`createStateReporter`); `loadKeys`; `createEnvFile`;
-`createStore`; per-stream colours; the shared terminal (`ask`, `choose`);
+`createStore`; per-stream colors; the shared terminal (`ask`, `choose`);
 skills and `load_skill`; tool helpers; the one-shot output conventions.
 
 Adopting it: a tool adds the dependency, keeps its module files as thin
@@ -61,7 +61,7 @@ prompt, setupChecks})`:** argument parsing, `--help` assembled from each
   (`/file`, `/budget`, …) with their help lines.
 - **The agent:** building the pi agent with the system prompt assembled from
   the core's sections and the tool's, narration, and compaction-safe persona.
-- **Install and uninstall scripts:** one script, parameterised by the tool's
+- **Install and uninstall scripts:** one script, parameterized by the tool's
   name, repo and MCP registrations.
 
 ## Extension points

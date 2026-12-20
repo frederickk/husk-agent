@@ -1,6 +1,6 @@
 {
   "name": "husk-agent",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The common core of Husk's command-line agents: harness state, settings storage, keys, terminal prompts, skills and output conventions",
   "license": "MIT",
   "type": "module",

@@ -1,38 +1,36 @@
 # husk-agent
 
-v0.1.0
+v0.1.1
 
-> The common core of Husk's command-line agents. Each agent is its own tool,
-> with its own commands and model tools; the parts every one of them needs
-> live here, so a fix or an upgrade happens once and each tool takes it by
-> updating one dependency.
+> The shared core of Husk's command-line agents. A fix lands here once, and
+> each tool picks it up by bumping one dependency.
 
 ---
 
-## What's in it
+## Modules
 
-| Module                               | Does                                                                                                                                                            |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `defineIdentity`, `envName`          | The agent's names: command name, variable prefix, harness name. Every module below derives its files and variables from them                                    |
-| `createStateReporter`                | Reports `working`, `blocked`, `idle` and `done` to [herdr](https://herdr.dev) panes and to `<PREFIX>_STATE_FILE`; `whileBlocked` wraps a question to the person |
-| `loadKeys`                           | Loads `HUSK_KEYS_FILE` (only `*_KEY`, `*_TOKEN`, `*_SECRET`), then the tool's `.env`; the shell wins over both                                                  |
-| `createEnvFile`                      | Edits the tool's `.env` in place, owner-only; `<PREFIX>_ENV_PATH` moves it                                                                                      |
-| `createStore`                        | Per-user JSON under `$XDG_CONFIG_HOME/<name>` (or `~/.config/<name>`), written owner-only through a temp file                                                   |
-| `stylesFor`, `out`, `err`, `bold`, … | ANSI styles per stream: each of stdout and stderr is coloured only when it is a terminal, and never with `NO_COLOR`                                             |
-| `ask`, `choose`, `terminal`, …       | One shared readline over stdin; `choose` draws a numbered ❯ menu a screen-reading harness can answer                                                            |
-| `indexSkills`, `loadSkillTool`       | Skills from `<dir>/<slug>/SKILL.md` frontmatter, and the `load_skill` tool, confined to each skill's folder                                                     |
-| `defineTool`, `textResult`           | Helpers for pi agent tools                                                                                                                                      |
-| `printJson`, `isoTime`, `runMain`, … | The conventions for one-shot commands, below                                                                                                                    |
+| Module                               | Does                                                                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `defineIdentity`, `envName`          | The agent's names (command, variable prefix, harness name); every module derives its files and variables from them |
+| `createStateReporter`                | Reports state to [herdr](https://herdr.dev) and `<PREFIX>_STATE_FILE`; `whileBlocked` wraps a question             |
+| `loadKeys`                           | Loads `HUSK_KEYS_FILE` (`*_KEY`, `*_TOKEN`, `*_SECRET` only), then the tool's `.env`; the shell wins               |
+| `createEnvFile`                      | Edits the tool's `.env` in place, owner-only; `<PREFIX>_ENV_PATH` moves it                                         |
+| `createStore`                        | Per-user JSON in `$XDG_CONFIG_HOME/<name>` (default `~/.config/<name>`), written atomically, owner-only            |
+| `stylesFor`, `out`, `err`, `bold`, … | ANSI styles per stream, colored only on a terminal and never with `NO_COLOR`                                       |
+| `ask`, `choose`, `terminal`, …       | One shared readline on stdin; `choose` draws a numbered ❯ menu a harness can answer                                |
+| `indexSkills`, `loadSkillTool`       | Indexes `<dir>/<slug>/SKILL.md` frontmatter; `load_skill` stays inside each skill's folder                         |
+| `defineTool`, `textResult`           | Helpers for pi agent tools                                                                                         |
+| `printJson`, `isoTime`, `runMain`, … | One-shot command conventions (below)                                                                               |
 
 ## Use it
 
 ```sh
-pnpm add github:frederickk/husk-agent#v0.1.0
+pnpm add github:frederickk/husk-agent#v0.1.1
 ```
 
-Pin a tag. Tags are immutable (see [Releases](#releases)), so a tool built
-from its own tag always gets the same core. `@earendil-works/pi-agent-core`
-and `@earendil-works/pi-schema` are peer dependencies: the tool installs them.
+Pin a tag; tags never move (see [Releases](#releases)). Install the peer
+dependencies `@earendil-works/pi-agent-core` and `@earendil-works/pi-schema`
+alongside it.
 
 ```ts
 import {
@@ -60,34 +58,37 @@ await runMain(async () => {
 });
 ```
 
-Tools usually keep a small module of their own, e.g. `src/agent-state.ts`,
-that builds these once from the identity and exports the results, so the
-rest of the tool imports what it always did.
+Most tools build these once in their own module (e.g. `src/agent-state.ts`)
+and import from there.
 
 ## One-shot command conventions
 
 Commands that print and exit (`info`, `list`, `cost`, …) are called by scripts
-and other agents, so every Husk agent's behave the same way:
+and other agents, so they all behave alike:
 
-- They never prompt and never read stdin.
-- Results go to stdout. `--json` output is indented two spaces and ends in a
+- Never prompt or read stdin.
+- Results go to stdout; `--json` is indented two spaces with a trailing
   newline (`printJson`).
-- A failure exits 1 with one line on stderr: `error <reason>` (`runMain`,
+- Failure exits 1 with one line on stderr, `error <reason>` (`runMain`,
   `oneLine`).
 - Times are UTC ISO 8601 with milliseconds and `Z` (`isoTime`).
-- Keys are `snake_case`. An absent value is `null`, never a missing key.
+- Keys are `snake_case`; absent values are `null`, never missing.
 - Money fields end in `_usd` and hold raw numbers. Paths are absolute.
-- An empty list is `[]` with exit 0.
-- `--version` prints only the version number.
+- An empty list is `[]`, exit 0.
+- `--version` prints only the version.
 
 ## Harness state
 
-Inside a herdr pane (`HERDR_ENV=1`), an agent reports `working`, `blocked` and
-`idle` with `herdr pane report-agent`, and releases the pane when it exits.
-`blocked` means waiting on a person in the middle of a turn or at startup,
-with the question as its message; waiting at the prompt between turns is
-`idle`. For any other harness, `<PREFIX>_STATE_FILE=<path>` gets the same as
-JSON on every change:
+In a herdr pane (`HERDR_ENV=1`) the agent reports, via
+`herdr pane report-agent`:
+
+- `working`
+- `blocked`: waiting on a person mid-turn or at startup, with the question as
+  the message
+- `idle`: waiting at the prompt between turns
+
+It releases the pane on exit. Elsewhere, `<PREFIX>_STATE_FILE=<path>` gets
+each change as JSON, ending with `done`:
 
 ```json
 {
@@ -99,7 +100,7 @@ JSON on every change:
 }
 ```
 
-with `done` at exit. Reporting is best effort and never fails a run.
+Reporting is best effort and never fails a run.
 
 ## Develop
 
@@ -112,28 +113,24 @@ pnpm check:dist      # dist/ matches src/
 pnpm test:consumer   # install the packed package in a scratch project and use it
 ```
 
-`dist/` is committed. Tools install this package from a git tag without
-running install scripts, and Node won't strip TypeScript types from files in
-`node_modules`, so the compiled JavaScript has to be in the tag. After
-changing `src/`, run `pnpm build` and commit `dist/` with it;
-`pnpm check:dist` fails when they differ.
+`dist/` is committed: tools install from a git tag without install scripts,
+and Node won't strip types inside `node_modules`. After changing `src/`, run
+`pnpm build` and commit `dist/` too; `pnpm check:dist` catches drift.
 
 ## Releases
 
-Each release is an annotated git tag `vX.Y.Z` matching `package.json` and the
-version at the top of this README. Tools pin the core by tag, so a tag must
-mean the same code forever.
+Each release is an annotated tag `vX.Y.Z` matching `package.json` and the
+version above.
 
-- **Tags are immutable.** Never move, delete or re-push one, and never
-  force-push `main` over a tagged commit.
-- **A fix after release is a new version**, even to docs.
-- **Breaking changes bump the minor version** while the core is 0.x, and the
-  tag's message says what a tool must change.
-- Before tagging: `pnpm test`, `pnpm lint`, `pnpm check:dist` and
-  `pnpm test:consumer` all pass.
+- **Tags are immutable.** Never move, delete or re-push one, or force-push
+  `main` over a tagged commit.
+- **Any change after release is a new version**, docs included.
+- **Breaking changes bump the minor version** while in 0.x; the tag message
+  says what tools must change.
+- Before tagging, `pnpm test`, `pnpm lint`, `pnpm check:dist` and
+  `pnpm test:consumer` must pass.
 
-[docs/DESIGN.md](docs/DESIGN.md) is the plan for what moves into the core
-next.
+[docs/DESIGN.md](docs/DESIGN.md) plans what moves into the core next.
 
 ## License
 

@@ -12,7 +12,7 @@ export interface Styles {
 /**
  * Styles for text written to `stream`: plain text when that stream is piped
  * or NO_COLOR is set. Each stream decides for itself, so `cli models | less`
- * stays plain while errors on a terminal stderr keep their colour.
+ * stays plain while errors on a terminal stderr keep their color.
  */
 export declare function stylesFor(stream: {
     readonly isTTY?: boolean;
