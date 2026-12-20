@@ -67,7 +67,7 @@ test('a failure prints `error <reason>` on stderr and sets exit code 1', async (
     )
   );
   try {
-    // stderr isn't a terminal under the test runner, so no colour
+    // stderr isn't a terminal under the test runner, so no color
     assert.equal(text, 'error No token: set ACME_TOKEN\n');
     assert.equal(process.exitCode, 1);
     assert.ok(finished);
